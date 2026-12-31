@@ -6,14 +6,25 @@
 
   const TR = {
     atak: ['{p} topu sürüyor, rakip ceza sahasına yaklaşıyor.', '{p} sağ kanattan ilerliyor.', '{p} sol kanattan hızlı çıktı.', '{p} orta sahada topu çevirdi, hücum organize ediliyor.',
-      '{p} ara pası denedi.', '{p} çalımla bir rakibini geçti!', '{t} baskıyı artırdı.', '{p} uzun topla kanada açtı.', '{p} verkaç yaptı, ceza sahasına giriyor!', '{p} ortayı yapıyor...'],
-    sut: ['{p} şutunu çekti...', '{p} ceza sahası dışından denedi...', '{p} kafayı vurdu...', '{p} sert vuruyor...', '{p} plase vuruşu denedi...', '{p} voleyi bıraktı...'],
-    gol: ['GOOOL! {p} topu ağlara gönderdi!', 'GOL! {p} kaleciyi avlıyor!', 'GOL! Müthiş bitiriş, {p}!', 'GOL! {p} boş kaleye yuvarladı!', 'GOOOL! {p} köşeye yerleştirdi!'],
+      '{p} ara pası denedi.', '{p} çalımla bir rakibini geçti!', '{t} baskıyı artırdı.', '{p} uzun topla kanada açtı.', '{p} verkaç yaptı, ceza sahasına giriyor!', '{p} ortayı yapıyor...',
+      '{p} topu kaptı, {t} hızlı hücuma çıkıyor!', '{p} iki oyuncunun arasından sıyrıldı.', '{p} ceza sahası çizgisine kadar geldi.', '{p} geriye çıkardı, top yeniden {t} oyuncularında.', '{p} topla birlikte savunmanın arkasına sarkıyor!', 'Güzel bir kombinasyon, top {p} ile buluştu.'],
+    sut: ['{p} şutunu çekti...', '{p} sert vuruyor...', '{p} plase vuruşu denedi...', '{p} voleyi bıraktı...', '{p} ilk dokunuşta vurdu...', '{p} sıkıştırdı, vuruşunu yaptı...', '{p} kaleciyle karşı karşıya...'],
+    sutUzak: ['{p} ceza sahası dışından denedi...', '{p} uzaktan bir füze gönderdi...', '{p} 25 metreden şansını deniyor...'],
+    sutKafa: ['{p} kafayı vurdu...', '{p} yükseldi ve kafayı vurdu...', '{p} arka direkte kafayla vurdu...'],
+    gol: ['GOOOL! {p} topu ağlara gönderdi!', 'GOL! {p} kaleciyi avlıyor!', 'GOL! Müthiş bitiriş, {p}!', 'GOL! {p} boş kaleye yuvarladı!', 'GOOOL! {p} köşeye yerleştirdi!', 'GOL! {p} topu filelere gömdü!', 'GOL! {p} soğukkanlılıkla bitirdi!'],
+    golUzak: ['GOOOL! {p} uzaktan inanılmaz bir gol attı!', 'GOL! {p} doksana gönderdi, kaleci çaresiz!'],
+    golKafa: ['GOL! {p} kafayla ağlara gönderdi!', 'GOOOL! {p} müthiş bir kafa vuruşuyla golü buldu!'],
+    golBaglam: { one: ['{t} öne geçiyor!', '{t} skoru lehine çevirdi!'], esit: ['Skor eşitlendi!', 'Ve eşitlik geliyor!'], fark: ['Fark {n} gole çıktı!', '{t} farkı açıyor, fark {n} gol!'], yaklas: ['{t} umutlandı, fark bire indi!', 'Maç yeniden başlıyor, fark artık bir!'], gec: ['Son dakikalarda çok kritik bir gol!'], erken: ['Maçın hemen başında gol!'] },
     asist: ['Pası veren {a}.', 'Asist: {a}.', 'Harika pas: {a}.'],
-    kurt: ['{k} kurtardı!', 'Müthiş refleks, {k}!', '{k} topu kornere çeldi.', '{k} topu kucakladı.'],
-    aut: ['Top auta gitti.', 'Direğin yanından dışarı.', 'Üstten aut.', 'Çok kötü vurdu, top tribünlere.'],
+    kurt: ['{k} kurtardı!', 'Müthiş refleks, {k}!', '{k} topu kornere çeldi.', '{k} topu kucakladı.', '{k} son anda parmak uçlarıyla çıkardı!', '{k} yerinde, rahat kontrol etti.', 'Kurtarış! {k} gole izin vermiyor.'],
+    aut: ['Top auta gitti.', 'Direğin yanından dışarı.', 'Üstten aut.', 'Çok kötü vurdu, top tribünlere.', 'Az farkla dışarı! Tribünler ellerini başına götürdü.', 'İsabet yok, top kale vuruşuna çıktı.'],
+    durum: ['{m}. dakika geride kaldı, skor {s}.', 'Maçta {m} dakika oynandı, skor {s}.'],
+    durumTop: ['{t} topa daha çok sahip, topla oynama yüzde {y}.', 'Oyunun kontrolü {t} oyuncularında.'],
+    sakin: ['Oyun orta sahada sıkıştı.', '{t} topu kendi yarı sahasında çeviriyor.', 'Tribünlerden büyük bir uğultu yükseliyor.', 'Tempo biraz düştü.', '{t} sabırla pas yapıyor, boşluk arıyor.', '{p} taç atışını kullanıyor.', '{p} topu kaleciye geri verdi.', 'Taraftarlar takımlarını hiç durmadan destekliyor.'],
+    baski: ['{t} skoru değiştirmek için tüm hatlarıyla yüklendi.', '{t} oyunu rakip yarı sahaya yıktı.'],
+    yariOzet: 'İlk yarının istatistikleri: şut {0}-{1}, topla oynama yüzde {2}-{3}.',
     direk: ['Direkten döndü!', 'Top üst direğe çarptı!'],
-    blok: ['Savunma bloke etti.', '{d} araya girdi ve topu uzaklaştırdı.', '{d} son anda müdahale etti.'],
+    blok: ['Savunma bloke etti.', '{d} araya girdi ve topu uzaklaştırdı.', '{d} son anda müdahale etti.', '{d} kayarak topu kaptı.', '{d} topu taca gönderdi.', '{d} ayağını uzattı ve tehlikeyi önledi.'],
     faul: ['{d} faul yaptı.', 'Faul! {d} rakibini düşürdü.', 'Hakem düdüğü çaldı: {d} faul yaptı.'],
     sari: ['{d} sert girdi, sarı kart!', 'Sarı kart: {d}.'],
     kirmizi: ['KIRMIZI KART! {d} oyundan atıldı!', '{d} ikinci sarıdan kırmızı kart gördü!'],
@@ -27,12 +38,23 @@
   };
   const EN = {
     atak: ['{p} drives forward towards the box.', '{p} advances down the right flank.', '{p} breaks quickly down the left.', '{p} switches play in midfield.',
-      '{p} tries a through ball.', '{p} beats his man with a lovely dribble!', '{t} are turning up the pressure.', '{p} goes long to the wing.', '{p} plays a one-two and is into the box!', '{p} whips in a cross...'],
-    sut: ['{p} shoots...', '{p} tries his luck from distance...', '{p} gets his head to it...', '{p} hits it hard...', '{p} tries to place it...', '{p} goes for the volley...'],
-    gol: ['GOAL! {p} puts it in the back of the net!', 'GOAL! {p} beats the keeper!', 'GOAL! Superb finish from {p}!', 'GOAL! {p} rolls it into the empty net!', 'GOAL! {p} tucks it into the corner!'],
+      '{p} tries a through ball.', '{p} beats his man with a lovely dribble!', '{t} are turning up the pressure.', '{p} goes long to the wing.', '{p} plays a one-two and is into the box!', '{p} whips in a cross...',
+      '{p} wins it back and {t} break quickly!', '{p} slips between two defenders.', '{p} works his way to the edge of the box.', '{p} runs in behind the defence!', 'Lovely combination play, and it finds {p}.'],
+    sut: ['{p} shoots...', '{p} hits it hard...', '{p} tries to place it...', '{p} goes for the volley...', '{p} hits it first time...', '{p} is one on one with the keeper...'],
+    sutUzak: ['{p} tries his luck from distance...', '{p} lets fly from 25 yards...'],
+    sutKafa: ['{p} gets his head to it...', '{p} rises highest and heads it...'],
+    gol: ['GOAL! {p} puts it in the back of the net!', 'GOAL! {p} beats the keeper!', 'GOAL! Superb finish from {p}!', 'GOAL! {p} rolls it into the empty net!', 'GOAL! {p} tucks it into the corner!', 'GOAL! Cool as you like from {p}!'],
+    golUzak: ['GOAL! What a strike from {p}!', 'GOAL! {p} finds the top corner from range!'],
+    golKafa: ['GOAL! {p} heads it in!', 'GOAL! A towering header from {p}!'],
+    golBaglam: { one: ['{t} take the lead!', '{t} are in front!'], esit: ['All square!', 'They are level!'], fark: ['The lead is now {n}!', '{t} extend their lead to {n}!'], yaklas: ['{t} pull one back, game on!', 'Just one goal in it now!'], gec: ['A huge late goal!'], erken: ['An early goal!'] },
     asist: ['Assisted by {a}.', 'The pass came from {a}.', 'Great ball from {a}.'],
-    kurt: ['Saved by {k}!', 'Brilliant reflexes from {k}!', '{k} tips it round the post.', '{k} gathers it safely.'],
-    aut: ['Wide of the target.', 'Just past the post.', 'Over the bar.', 'Terrible effort, into the stands.'],
+    kurt: ['Saved by {k}!', 'Brilliant reflexes from {k}!', '{k} tips it round the post.', '{k} gathers it safely.', '{k} gets a fingertip to it!', 'Great save, {k} denies him!'],
+    aut: ['Wide of the target.', 'Just past the post.', 'Over the bar.', 'Terrible effort, into the stands.', 'Inches wide! The crowd held their breath.', 'Off target, goal kick.'],
+    durum: ['{m} minutes gone, it is {s}.', 'We are {m} minutes in, the score is {s}.'],
+    durumTop: ['{t} are seeing more of the ball, {y} percent possession.', '{t} are in control of this game.'],
+    sakin: ['The game is stuck in midfield.', '{t} keep the ball in their own half.', 'A loud roar from the stands.', 'The tempo has dropped a little.', '{t} are patient, looking for an opening.', '{p} takes the throw-in.', '{p} plays it back to the keeper.', 'The fans are singing loudly.'],
+    baski: ['{t} throw everything forward.', '{t} have pinned their opponents back.'],
+    yariOzet: 'First half stats: shots {0}-{1}, possession {2}-{3} percent.',
     direk: ['It comes back off the post!', 'It crashes against the crossbar!'],
     blok: ['Blocked by the defence.', '{d} intercepts and clears.', '{d} makes a last-ditch challenge.'],
     faul: ['Foul by {d}.', 'The referee penalises {d} for that challenge.'],
@@ -57,12 +79,13 @@
       this.c = [CM.kulup(fx.h), CM.kulup(fx.a)];
       CM.kadroKontrol(fx.h); CM.kadroKontrol(fx.a);
       this.skor = [0, 0]; this.sut = [0, 0]; this.isabet = [0, 0]; this.top = [0, 0]; this.korner = [0, 0]; this.faul = [0, 0]; this.ofs = [0, 0]; this.kartS = [0, 0];
-      this.log = []; this.ev = { gol: [], kart: [], sak: [], puan: {}, oyn: [new Set(this.c[0].tac.xi), new Set(this.c[1].tac.xi)] };
+      this.log = []; this.ev = { gol: [], kart: [], sak: [], puan: {}, ps: {}, oyn: [new Set(this.c[0].tac.xi), new Set(this.c[1].tac.xi)] };
       for (const s of this.ev.oyn) for (const id of s) this.ev.puan[id] = 6.3;
       this.sari = {}; this.atilan = new Set(); this.degisim = [0, 0];
       this.yaz(fn(this.T.bas, this.c[0].n, this.c[1].n), 'bas');
     }
-    yaz(t, k, ta) { this.log.push({ dk: this.dk, t, k: k || '', ta: ta == null ? -1 : ta }); }
+    yaz(t, k, ta, soz) { this.log.push({ dk: this.dk, t, k: k || '', ta: ta == null ? -1 : ta, s: soz || null }); }
+    ps(id) { return this.ev.ps[id] || (this.ev.ps[id] = { s: 0, i: 0 }); }
     guc(i) { return CM.takimGuc(this.c[i].id, this.xi(i)); }
     xi(i) { return this.c[i].tac.xi.map(id => this.atilan.has(id) ? null : id); }
     /* hatta göre ağırlıklı oyuncu seçimi: 0 hücum, 1 orta saha, 2 savunma; talimatlar ağırlığı değiştirir */
@@ -121,6 +144,7 @@
       }
       const r = Math.random();
       const a = Math.random() < pH ? 0 : 1, d = 1 - a;
+      this.anlatimEk(pH);
       if (r < .1) { const at = this.oyuncu(a, 0, null, 'dri'); this.yaz(f(CM.pick(this.T.atak), { p: at.n, t: this.c[a].n }), 'atak', a); const df = this.oyuncu(d, 2); this.yaz(f(CM.pick(this.T.blok), { d: df.n }), '', d); this.puan(df, .06); }
       else if (r < .23) { const df = this.oyuncu(d, 2, null, 'faul'); this.faul[d]++; this.faulOl(a, d, df); }
       else if (r < .26 + (this.c[d].tac.ofs ? .03 : 0)) {
@@ -135,6 +159,17 @@
       for (const i of [0, 1]) if (this.c[i].id !== G().mgr.club && this.dk === 75) this.yzZihniyet(i);
       return this.bitisKontrol();
     }
+    anlatimEk(pH) {
+      const T = this.T; const dk = this.dk;
+      if ([15, 30, 60, 75].includes(dk)) {
+        this.yaz(fn('{0}', f(CM.pick(T.durum), { m: dk, s: `${this.c[0].n} ${this.skor[0]} - ${this.skor[1]} ${this.c[1].n}` })), 'durum');
+        const top = this.top[0] + this.top[1] || 1; const y0 = Math.round(this.top[0] / top * 100);
+        if (Math.abs(y0 - 50) >= 8) { const b = y0 > 50 ? 0 : 1; this.yaz(f(CM.pick(T.durumTop), { t: this.c[b].n, y: b ? 100 - y0 : y0 }), '', b); }
+        return;
+      }
+      if (dk >= 78 && dk % 6 === 0 && this.skor[0] !== this.skor[1]) { const g = this.skor[0] < this.skor[1] ? 0 : 1; this.yaz(f(CM.pick(T.baski), { t: this.c[g].n }), 'atak', g); return; }
+      if (Math.random() < .09) { const i = Math.random() < pH ? 0 : 1; const p = this.oyuncu(i, CM.ri(0, 2)); this.yaz(f(CM.pick(T.sakin), { t: this.c[i].n, p: p ? p.n : '' }), '', i); }
+    }
     /* tur: 'acik' | 'kafa' | 'uzak' | 'fk' */
     sutCek(a, d, at, tur, asist) {
       const gk = this.kaleci(d);
@@ -143,11 +178,12 @@
       const fin = tur === 'fk' ? CM.at(at, 'dur') : uzak ? CM.at(at, 'uza') : kafa ? CM.at(at, 'kaf') : CM.at(at, 'bit');
       const sog = CM.at(at, 'sog');
       this.sut[a]++;
-      if (tur !== 'fk') this.yaz(f(uzak ? this.T.sut[1] : kafa ? this.T.sut[2] : CM.pick(this.T.sut), { p: at.n }), 'sut', a);
+      if (tur !== 'fk') this.yaz(f(CM.pick(uzak ? this.T.sutUzak : kafa ? this.T.sutKafa : this.T.sut), { p: at.n }), 'sut', a);
+      this.ps(at.id).s++; this.sonTur = tur;
       const isabetP = CM.clamp(.36 + (fin - 12) * .012 + (sog - 12) * .006 - (uzak ? .06 : 0) - (tur === 'fk' ? .04 : 0), .15, .6);
       if (Math.random() < .03) { this.yaz(CM.pick(this.T.direk), 'firsat', a); this.puan(at, .1); return; }
       if (Math.random() > isabetP) { this.yaz(CM.pick(this.T.aut), Math.random() < .4 ? 'firsat' : '', a); this.puan(at, -.05); if (Math.random() < .2) this.kornerOl(a); return; }
-      this.isabet[a]++;
+      this.isabet[a]++; this.ps(at.id).i++;
       const gkS = gk ? (CM.at(gk, 'ref') * 1.5 + CM.at(gk, 'bir') + CM.at(gk, 'ell') * .5) / 3 : 4;
       const golP = CM.clamp(.29 * (1 + (fin - gkS) * .035) * (uzak ? .7 : 1) * (tur === 'fk' ? .8 : 1), .06, .6);
       if (Math.random() < golP) {
@@ -161,7 +197,16 @@
     golOl(a, d, at, as, gk) {
       this.skor[a]++;
       this.ev.gol.push([at.id, as ? as.id : null, this.c[a].id, this.dk]);
-      this.yaz(f(CM.pick(this.T.gol), { p: at.n }) + (as ? ' ' + f(CM.pick(this.T.asist), { a: as.n }) : '') + `  [${this.skor[0]}-${this.skor[1]}]`, 'gol', a);
+      const T = this.T; const tur = this.sonTur; this.sonTur = null;
+      const ana = f(CM.pick(tur === 'uzak' || tur === 'fk' ? T.golUzak : tur === 'kafa' ? T.golKafa : T.gol), { p: at.n });
+      const fark = this.skor[a] - this.skor[d]; const B = T.golBaglam;
+      const bl = fark === 0 ? B.esit : fark === 1 ? B.one : fark > 1 ? B.fark : fark === -1 ? B.yaklas : null;
+      const bag = bl ? f(CM.pick(bl), { t: this.c[a].n, n: Math.abs(fark) }) : '';
+      const zaman = this.dk >= 85 ? ' ' + CM.pick(B.gec) : this.dk <= 5 ? ' ' + CM.pick(B.erken) : '';
+      const asistM = as ? ' ' + f(CM.pick(T.asist), { a: as.n }) : '';
+      const skorM = `${this.c[0].n} ${this.skor[0]}, ${this.c[1].n} ${this.skor[1]}.`;
+      this.yaz(ana + asistM + ' ' + bag + zaman + `  [${this.skor[0]}-${this.skor[1]}]`, 'gol', a,
+        ana.replace(/^GO+L!\s*|^GOAL!\s*/i, '') + ' ' + bag + zaman + asistM + ' ' + skorM);
       this.puan(at, 1.1); this.puan(as, .55); this.puan(gk, -.35);
       for (const id of this.xi(d)) { const p = CM.oyuncu(id); if (p && ['DC', 'DR', 'DL'].includes(p.po[0])) this.puan(p, -.12); }
       for (const id of this.xi(a)) this.puan(CM.oyuncu(id), .06);
@@ -186,7 +231,8 @@
         const pk = this.gorevli(a, 'pen'); const gk = this.kaleci(d); this.sut[a]++;
         this.yaz(f(T.penKul[0], { p: pk.n }), 'sut', a);
         const golP = CM.clamp(.76 + (CM.at(pk, 'bit') + CM.at(pk, 'sog') - 24) * .008 - (gk ? (CM.at(gk, 'ref') - 12) * .006 : 0), .55, .9);
-        if (Math.random() < golP) { this.isabet[a]++; this.golOl(a, d, pk, null, gk); }
+        this.ps(pk.id).s++; this.sonTur = 'pen';
+        if (Math.random() < golP) { this.isabet[a]++; this.ps(pk.id).i++; this.golOl(a, d, pk, null, gk); }
         else if (Math.random() < .6 && gk) { this.isabet[a]++; this.yaz(f(T.penKac[1], { k: gk.n }), 'kurt', d); this.puan(gk, .8); this.puan(pk, -.5); }
         else { this.yaz(f(T.penKac[0], { p: pk.n }), 'firsat', a); this.puan(pk, -.6); }
         return;
@@ -234,7 +280,7 @@
       if (best) this.degistir(i, c.tac.xi[k], best);
     }
     bitisKontrol() {
-      if (this.dk === 45 && this.ilk) { this.ilk = false; this.yaz(fn(this.T.yari, this.c[0].n, this.c[1].n, this.skor[0], this.skor[1]), 'yari'); this.devre = true; return false; }
+      if (this.dk === 45 && this.ilk) { this.ilk = false; this.yaz(fn(this.T.yari, this.c[0].n, this.c[1].n, this.skor[0], this.skor[1]), 'yari'); const top = this.top[0] + this.top[1] || 1, y0 = Math.round(this.top[0] / top * 100); this.yaz(fn(this.T.yariOzet, this.sut[0], this.sut[1], y0, 100 - y0), 'durum'); this.devre = true; return false; }
       const uzatma = this.uzatma || (this.uzatma = 90 + CM.ri(1, 5));
       if (this.dk >= uzatma) { this.bitti = true; this.yaz(fn(this.T.son, this.c[0].n, this.c[1].n, this.skor[0], this.skor[1]), 'son'); return true; }
       if (this.dk === 90) this.yaz(fn(this.T.uzat, uzatma - 90));

@@ -84,14 +84,78 @@ CM.ULKE = {
 };
 CM.ulke = n => CM.ULKE[n] || n;
 
-/* biçimlendirme */
+/* biçimlendirme — para: Türkçede "23,8 milyon €", "66 bin €"; İngilizcede "€23.8m", "€66k" */
+const paraTR = () => !(CM.ayar && CM.ayar.dil === 'en');
+const sayi = (v, ondalik) => v.toLocaleString(paraTR() ? 'tr-TR' : 'en-GB', { maximumFractionDigits: ondalik, minimumFractionDigits: 0 });
 CM.para = v => {
-  const a = Math.abs(v), s = v < 0 ? '-' : '';
-  if (a >= 1e9) return s + '€' + (a / 1e9).toFixed(2) + 'Mr';
-  if (a >= 1e6) return s + '€' + (a / 1e6).toFixed(a >= 1e8 ? 0 : 1) + 'M';
-  if (a >= 1e3) return s + '€' + Math.round(a / 1e3) + 'K';
+  v = +v || 0; const a = Math.abs(v), s = v < 0 ? '-' : '';
+  if (paraTR()) {
+    if (a >= 1e9) return s + sayi(a / 1e9, 2) + ' milyar €';
+    if (a >= 1e6) return s + sayi(a / 1e6, a >= 1e8 ? 0 : 1) + ' milyon €';
+    if (a >= 1e3) return s + sayi(a / 1e3, a >= 1e4 ? 0 : 1) + ' bin €';
+    return s + Math.round(a) + ' €';
+  }
+  if (a >= 1e9) return s + '€' + sayi(a / 1e9, 2) + 'bn';
+  if (a >= 1e6) return s + '€' + sayi(a / 1e6, a >= 1e8 ? 0 : 1) + 'm';
+  if (a >= 1e3) return s + '€' + sayi(a / 1e3, a >= 1e4 ? 0 : 1) + 'k';
   return s + '€' + Math.round(a);
 };
+/* tam rakam: 72.375.000 € */
+CM.paraTam = v => paraTR() ? Math.round(+v || 0).toLocaleString('tr-TR') + ' €' : '€' + Math.round(+v || 0).toLocaleString('en-GB');
+/* haftalık maaş: "66 bin € / hafta" (yıllık ipucu isteğe bağlı) */
+CM.maasYaz = (w, yillik) => CM.para(w) + (paraTR() ? ' / hafta' : ' / week') + (yillik ? ` <span class="soluk">(${paraTR() ? 'yılda' : 'per year'} ${CM.para(w * 52)})</span>` : '');
+/* para kutuları (oyun ve editör; DOM değişince kendiliğinden):
+   asıl <input type=number> gizlenir, yerine noktalı yazılan bir kutu ve − / + düğmeleri konur (basılı tutunca hızlanır); altına okunuşu yazılır */
+(function () {
+  if (typeof document === 'undefined') return;
+  const bicim = v => (+v || 0).toLocaleString(paraTR() ? 'tr-TR' : 'en-GB');
+  const haftalikMi = i => /maas|Maas/.test(i.id || '') || i.dataset.f === 'w' || i.dataset.para === 'hafta';
+  const adim = (v, h) => h ? (v < 5000 ? 250 : v < 20000 ? 500 : v < 100000 ? 1000 : 5000) : (v < 100e3 ? 5e3 : v < 1e6 ? 25e3 : v < 10e6 ? 100e3 : v < 50e6 ? 500e3 : 1e6);
+  const hedefler = () => {
+    const l = [];
+    document.querySelectorAll('select.para-sec').forEach(sc => { const i = sc.dataset.hedef ? document.getElementById(sc.dataset.hedef) : sc.dataset.pf ? document.querySelector(`[data-f="${sc.dataset.pf}"]`) : null; if (i) l.push([i, sc]); });
+    document.querySelectorAll('input[data-para]').forEach(i => l.push([i, null]));
+    return l;
+  };
+  const guncelle = i => {
+    const y = i.__paraYazi; if (!y) return; const v = +i.value; const h = haftalikMi(i);
+    if (i.__gor && document.activeElement !== i.__gor) i.__gor.value = i.value === '' ? '' : bicim(v);
+    y.innerHTML = i.value === '' || isNaN(v) ? '' : `= <b>${CM.para(v)}</b>${h ? (paraTR() ? ' / hafta' : ' / week') : ''}${h ? ` <span class="soluk">(${paraTR() ? 'yılda' : 'per year'} ${CM.para(v * 52)})</span>` : ''}`;
+  };
+  const ata = (i, v) => { i.value = String(Math.max(0, Math.round(v))); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); guncelle(i); };
+  function donat(i, sc) {
+    const kap = (sc && sc.parentElement && sc.parentElement.contains(i)) ? sc.parentElement : i;
+    const y = document.createElement('div'); y.className = 'para-yazi'; kap.insertAdjacentElement('afterend', y); i.__paraYazi = y;
+    /* görünen kutu + düğmeler */
+    const sar = document.createElement('span'); sar.className = 'para-kutu';
+    const eksi = document.createElement('button'); eksi.type = 'button'; eksi.className = 'pk-d'; eksi.textContent = '−';
+    const arti = document.createElement('button'); arti.type = 'button'; arti.className = 'pk-d'; arti.textContent = '+';
+    const gor = document.createElement('input'); gor.type = 'text'; gor.inputMode = 'numeric'; gor.className = 'para-gir'; gor.autocomplete = 'off';
+    i.insertAdjacentElement('beforebegin', sar); sar.append(eksi, gor, arti); i.style.display = 'none'; i.__gor = gor;
+    gor.addEventListener('input', () => { const d = gor.value.replace(/[^\d]/g, ''); i.value = d; i.dispatchEvent(new Event('input', { bubbles: true })); guncelle(i); const n = d ? bicim(+d) : ''; if (gor.value !== n) { gor.value = n; gor.setSelectionRange(n.length, n.length); } });
+    gor.addEventListener('blur', () => { i.dispatchEvent(new Event('change', { bubbles: true })); guncelle(i); });
+    const bas = (yon) => {
+      let n = 0, z = null;
+      const bir = () => { const v = +i.value || 0; const s = adim(yon > 0 ? v : Math.max(0, v - 1), haftalikMi(i)) * (n > 12 ? 5 : 1); ata(i, Math.round((v + yon * s) / s) * s); n++; };
+      const dur = () => { clearTimeout(z); z = null; document.removeEventListener('pointerup', dur); };
+      return e => { e.preventDefault(); bir(); const tekrar = () => { z = setTimeout(() => { bir(); tekrar(); }, n < 3 ? 350 : 90); }; tekrar(); document.addEventListener('pointerup', dur); (e.currentTarget || e.target).addEventListener('pointerleave', dur, { once: true }); };
+    };
+    eksi.addEventListener('pointerdown', bas(-1)); arti.addEventListener('pointerdown', bas(1));
+    eksi.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const v = +i.value || 0; const s = adim(Math.max(0, v - 1), haftalikMi(i)); ata(i, v - s); } });
+    arti.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const v = +i.value || 0; ata(i, v + adim(v, haftalikMi(i))); } });
+    const ipucu = () => { const v = +i.value || 0; const h = haftalikMi(i); eksi.title = '− ' + CM.para(adim(Math.max(0, v - 1), h)); arti.title = '+ ' + CM.para(adim(v, h)); };
+    gor.addEventListener('focus', ipucu); sar.addEventListener('pointerenter', ipucu);
+    i.addEventListener('input', () => guncelle(i)); i.addEventListener('change', () => guncelle(i));
+    guncelle(i);
+  }
+  const tara = () => { for (const [i, sc] of hedefler()) { if (i.__paraYazi && i.__paraYazi.isConnected) guncelle(i); else donat(i, sc); } };
+  CM.paraKutulari = tara;
+  let bekliyor = false;
+  const planla = () => { if (bekliyor) return; bekliyor = true; requestAnimationFrame(() => { bekliyor = false; tara(); }); };
+  const basla = () => { new MutationObserver(planla).observe(document.body, { childList: true, subtree: true }); planla(); };
+  document.addEventListener('change', e => { if (e.target.closest && e.target.closest('select.para-sec')) setTimeout(tara, 0); }, true);
+  if (document.body) basla(); else document.addEventListener('DOMContentLoaded', basla);
+})();
 CM.AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 CM.GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 CM.tarih = (d, kisa) => { const t = new Date(d + 'T12:00:00Z'); return kisa ? `${t.getUTCDate()} ${CM.AYLAR[t.getUTCMonth()].slice(0, 3)}` : `${CM.GUNLER[t.getUTCDay()]} ${t.getUTCDate()} ${CM.AYLAR[t.getUTCMonth()]} ${t.getUTCFullYear()}`; };

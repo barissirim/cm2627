@@ -25,7 +25,7 @@
   }
 
   /* öncelik: 3 = gol/penaltı/kırmızı/düdükler (sırayı keser), 2 = şut/fırsat/kurtarış/sarı, 1 = atak (yalnızca boşta) */
-  const ONCELIK = { gol: 3, pen: 3, kir: 3, bas: 3, yari: 3, son: 3, sut: 2, firsat: 2, kurt: 2, sar: 2, sak: 2, deg: 1, atak: 1 };
+  const ONCELIK = { gol: 3, pen: 3, kir: 3, bas: 3, yari: 3, son: 3, sut: 2, firsat: 2, kurt: 2, sar: 2, sak: 2, durum: 2, deg: 1, atak: 1 };
   const GOL_TR = ['Gooool!', 'Goool! Gol!', 'Ve gol!', 'İşte gol!'], GOL_EN = ['Goal!', 'It\'s a goal!', 'Goooal!', 'And it\'s in!'];
 
   function soyle(metin, tur, bizim) {
@@ -36,8 +36,9 @@
       if (o >= 3) ss.cancel();
       else if (o === 1 || konusan > 1) return;     /* sıra birikmesin */
     }
-    if (tur === 'gol') metin = CM.pick(A().dil === 'en' ? GOL_EN : GOL_TR) + ' ' + metin;
-    const u = new SpeechSynthesisUtterance(metin.replace(/[«»"]/g, ''));
+    metin = temizle(metin);
+    if (tur === 'gol') metin = CM.pick(A().dil === 'en' ? GOL_EN : GOL_TR) + ' ' + metin.replace(/^(GO+L|GOAL)!\s*/i, '');
+    const u = new SpeechSynthesisUtterance(metin);
     const v = secili(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = A().dil === 'en' ? 'en-GB' : 'tr-TR';
     const h = +A().spikerHiz || 1;
     u.rate = h * (tur === 'gol' ? 1.12 : o >= 2 ? 1.05 : 1);
@@ -45,6 +46,11 @@
     u.volume = +A().spikerSeviye || 1;
     konusan++; u.onend = u.onerror = () => { konusan = Math.max(0, konusan - 1); };
     ss.speak(u);
+  }
+  /* okunuşu düzelt: [1-0] parantezleri at, skorları 'bir, sıfır' gibi oku, üç noktayı duraklamaya çevir, büyük harf bağırışları normalleştir */
+  function temizle(m) {
+    return m.replace(/\s*\[\d+-\d+\]/g, '').replace(/(\d+)\s*-\s*(\d+)/g, '$1, $2').replace(/\.\.\./g, ', ').replace(/[«»"()]/g, '')
+      .replace(/\b(GO+L|KIRMIZI KART|PENALTI|GOAL|RED CARD|PENALTY)\b/g, w => w.charAt(0) + w.slice(1).toLocaleLowerCase(A().dil === 'en' ? 'en' : 'tr')).replace(/\s+/g, ' ').trim();
   }
   function sus() { if (destek) { ss.cancel(); konusan = 0; } }
   const konusuyor = () => destek && (ss.speaking || ss.pending);

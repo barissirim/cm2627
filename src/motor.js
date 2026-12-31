@@ -79,13 +79,15 @@
   };
 
   /* hızlı erişim indeksleri (kayda girmez) */
-  let SQ = {}, LG = {};
+  let SQ = {}, LG = {}, AK = {};
   CM.indeksle = function () {
-    SQ = {}; LG = {};
+    SQ = {}; LG = {}; AK = {};
     for (const L of G.leagues) LG[L.id] = L;
-    for (const p of Object.values(G.players)) if (p.c) (SQ[p.c] = SQ[p.c] || []).push(p);
+    for (const p of Object.values(G.players)) if (p.c) { if (p.ak) (AK[p.c] = AK[p.c] || []).push(p); else (SQ[p.c] = SQ[p.c] || []).push(p); }
   };
   CM.kadro = cid => SQ[cid] || [];
+  /* altyapı: grup 'U19' | 'U16' (boşsa hepsi) */
+  CM.akademi = (cid, grup) => (AK[cid] || []).filter(p => !grup || p.ak === grup);
   CM.lig = id => LG[id];
   CM.kulup = id => G.clubs[id];
   CM.oyuncu = id => G.players[id];
@@ -324,6 +326,8 @@
     if (day === '09-02') CM.haber('Transfer dönemi kapandı', 'Yaz transfer dönemi sona erdi. Ara transfer dönemi 1 Ocak\'ta açılacak.', 'trf');
     if (day === '01-01') CM.haber('Ara transfer dönemi açıldı', 'Ara transfer dönemi 1 Şubat\'a kadar açık.', 'trf');
     if (day === '02-02') CM.haber('Ara transfer dönemi kapandı', 'Transfer dönemi kapandı. Yeni transferler yaz döneminde yapılabilir.', 'trf');
+    if (day.endsWith('-01')) akademiAylik();
+    if (day === '03-15') CM.akademiAlim(G.clubs[G.mgr.club]);
     /* teklif cevapları */
     CM.teklifleriIsle();
     /* sezon sonu */
@@ -406,7 +410,7 @@
     if (from) { const fc = G.clubs[from]; fc.bal += fee; fc.tb += Math.round(fee * .5); if (p.pay && p.payK && G.clubs[p.payK] && p.payK !== to && fee > 0) { const pp = Math.round(fee * p.pay / 100); fc.bal -= pp; fc.tb -= Math.round(pp * .5); G.clubs[p.payK].bal += pp; if (from === G.mgr.club) CM.haber(['Sonraki satış payı ödendi', p.n], ['{0} satışından {1} kulübüne %{2} pay olarak {3} ödendi.', p.n, G.clubs[p.payK].n, p.pay, CM.para(pp)], 'trf'); } fc.tac.xi = fc.tac.xi.map(x => x === p.id ? null : x); fc.tac.subs = fc.tac.subs.filter(x => x !== p.id); }
     else G.free = G.free.filter(x => x !== p.id);
     const tc = G.clubs[to]; tc.bal -= fee; tc.tb -= fee;
-    p.c = to; p.w = maas; p.ce = `${G.season + yil}-06-30`; p.tl = 0; p.mor = Math.min(100, p.mor + 15); p.lo = 0; delete p.pay; delete p.payK;
+    delete p.ak; delete p.bosS; p.c = to; p.w = maas; p.ce = `${G.season + yil}-06-30`; p.tl = 0; p.mor = Math.min(100, p.mor + 15); p.lo = 0; delete p.pay; delete p.payK;
     CM.indeksle();
     if (from && from !== G.mgr.club) CM.otoKadro(from, true);
     if (to !== G.mgr.club) CM.otoKadro(to, true);
@@ -516,24 +520,29 @@
     /* oyuncular: gelişim, yaşlanma, emeklilik, sözleşme */
     const now = `${s + 1}-07-01`;
     for (const p of Object.values(G.players)) {
+      if (p.emekli || p.c < 0) { if (p.emekliS && p.emekliS <= s - 1 && !G.offers.some(o => o.pid === p.id)) delete G.players[p.id]; continue; }
       const age = CM.yas(p.b, now);
       const oynadi = p.ss.a;
       let d = 0;
-      if (age <= 23) d = Math.min(p.pa - p.ca, CM.ri(2, 9) + (oynadi > 15 ? 4 : oynadi > 5 ? 2 : 0));
+      /* gençler potansiyele kalan mesafeye göre gelişir: yüksek potansiyelli bir 17 yaşındaki 21-22 yaşında yıldız olabilir */
+      if (age <= 24) d = Math.min(p.pa - p.ca, Math.max(1, Math.round((p.pa - p.ca) * (age <= 21 ? .13 + Math.random() * .13 : .07 + Math.random() * .08)) + (oynadi > 15 ? 4 : oynadi > 5 ? 2 : 0)));
       else if (age <= 27) d = Math.min(p.pa - p.ca, CM.ri(0, 4));
       else if (age >= 31) d = -CM.ri(1, 4 + (age - 31) * 2);
       if (d) { p.ca = CM.clamp(p.ca + d, 20, 200); oznitelikGuncelle(p, d, age); }
       if (p.ss.a > 0 && p.c) (p.kar = p.kar || []).push([s, p.c, p.ss.a, p.ss.g, p.ss.as, Math.round(p.ss.r / p.ss.a * 100) / 100, p.ss.mom || 0]);
       p.yc = 0; p.sus = 0; p.ss = { a: 0, g: 0, as: 0, r: 0, mom: 0 };
       if (age >= 34 && Math.random() < (age - 33) * .22 || age >= 40) { if (p.c === me.id) CM.haber(['{0} futbolu bıraktı', p.n], ['{0} {1} yaşında futbolu bıraktığını açıkladı.', p.n, age], 'gen'); emekli(p); continue; }
+      if (p.c === 0 && !p.ak) { p.bosS = (p.bosS || 0) + 1; if (p.bosS >= 3 || (age >= 32 && p.bosS >= 2)) { emekli(p); continue; } }
       if (p.ce && p.ce < now && p.c) {
         if (p.c === me.id) { CM.haber(['{0} kulüpten ayrıldı', p.n], ['Sözleşmesi sona eren {0} kulüpten ayrıldı.', p.n], 'trf'); p.c = 0; G.free.push(p.id); }
         else if (Math.random() < .75) p.ce = `${s + 1 + CM.ri(1, 3)}-06-30`;
         else { p.c = 0; G.free.push(p.id); }
       }
     }
-    /* altyapıdan gençler */
-    for (const c of Object.values(G.clubs)) for (let i = 0; i < 2; i++) gencUret(c, s + 1);
+    /* altyapı: kullanıcının U16 → U19 → A takım geçişleri; diğer kulüpler her yıl doğrudan A takıma genç alır */
+    akademiSezonSonu(me, now);
+    for (const c of Object.values(G.clubs)) if (c.id !== me.id) { const n = c.rep >= 6000 ? 3 : 2; for (let i = 0; i < n; i++) gencUret(c, s + 1); }
+    serbestDoldur(me, s);
     /* sezonu yenile */
     G.season = s + 1;
     CM.indeksle();
@@ -547,7 +556,25 @@
     for (const L of G.leagues) CM.fiksturOlustur(L, G.season);
     CM.haber(['{0} sezonu', `${G.season}/${String(G.season + 1).slice(2)}`], ['Yeni sezon için hazırlıklar başladı. Yönetim bu sezon {0} bekliyor. Transfer bütçesi: {1}.', { t: CM.beklenti(me) }, CM.para(me.tb)], 'yon');
   };
-  function emekli(p) { if (p.c) { const c = G.clubs[p.c]; c.tac.xi = c.tac.xi.map(x => x === p.id ? null : x); c.tac.subs = c.tac.subs.filter(x => x !== p.id); } p.c = -1; p.emekli = 1; G.free = G.free.filter(x => x !== p.id); }
+  /* yapay zekâ kulüpleri eksik kadrolarını serbest oyuncularla tamamlar (kendi seviyelerine yakın oyuncular) */
+  function serbestDoldur(me, s) {
+    CM.indeksle();
+    const free = G.free.map(id => G.players[id]).filter(p => p && p.c === 0 && !p.emekli && !p.ak).sort((a, b) => a.ca - b.ca);
+    const alindi = new Set(); const HEDEF = 23;
+    for (const c of Object.values(G.clubs).filter(c => c.id !== me.id).sort((a, b) => b.rep - a.rep)) {
+      const sq = CM.kadro(c.id); let eksik = HEDEF - sq.length; if (eksik <= 0 || !free.length) continue;
+      const ort = sq.length ? sq.reduce((t, p) => t + p.ca, 0) / sq.length : 70; const h = ort * .97;
+      let lo = 0, hi = free.length; while (lo < hi) { const m = (lo + hi) >> 1; if (free[m].ca < h) lo = m + 1; else hi = m; }
+      let j = Math.min(lo, free.length) - 1, i = lo;
+      while (eksik > 0 && (j >= 0 || i < free.length)) {
+        const p = j >= 0 ? free[j--] : free[i++];
+        if (alindi.has(p.id) || CM.yas(p.b, G.date) >= 34) continue;
+        alindi.add(p.id); p.c = c.id; p.ce = `${s + 1 + CM.ri(1, 2)}-06-30`; p.w = Math.max(300, Math.round(p.w * .85 / 50) * 50); p.tl = 0; delete p.bosS; eksik--;
+      }
+    }
+    G.free = G.free.filter(id => !alindi.has(id));
+  }
+  function emekli(p) { p.emekliS = G.season; if (p.c > 0 && G.clubs[p.c]) { const c = G.clubs[p.c]; c.tac.xi = c.tac.xi.map(x => x === p.id ? null : x); c.tac.subs = c.tac.subs.filter(x => x !== p.id); } p.c = -1; p.emekli = 1; G.free = G.free.filter(x => x !== p.id); }
   function oznitelikGuncelle(p, d, age) {
     const k = CM.KEY[p.po[0]] || CM.KEY.MC;
     for (const a of CM.ATTR) {
@@ -556,26 +583,93 @@
       if (Math.abs(ch) >= .5) CM.setAt(p, a, CM.at(p, a) + Math.sign(ch) * Math.round(Math.abs(ch)));
     }
   }
-  function gencUret(c, yil) {
-    const sq = CM.kadro(c.id); const ulkeli = sq.filter(p => p.na[0] === c.cn);
-    const kaynak = ulkeli.length ? ulkeli : sq; if (!kaynak.length) return;
-    const ad = CM.pick(kaynak).n.split(' ')[0], soyad = CM.pick(kaynak).n.split(' ').slice(1).join(' ') || CM.pick(kaynak).n;
-    const pos = CM.pick(['GK', 'DC', 'DR', 'DL', 'DM', 'MC', 'AMC', 'AMR', 'AML', 'ST', 'ST', 'MC']);
-    const L = CM.lig(c.lg); const ort = sq.length ? sq.reduce((s, p) => s + p.ca, 0) / sq.length : 80;
-    const ca = CM.clamp(Math.round(ort * (.45 + Math.random() * .2)), 20, 120);
-    const pa = CM.clamp(Math.round(ca + 25 + Math.random() * 70 * (c.rep / 10000 + .3)), ca, 200);
+  /* ---------------- ALTYAPI ---------------- */
+  CM.AK_MALIYET = [0, 1.5e6, 4e6, 9e6, 20e6]; /* seviye n → n+1 */
+  CM.akSeviye = c => c.akSev || (c.akSev = CM.clamp(Math.round(c.rep / 2000), 1, 4));
+  /* genç oyuncu üret: yaş, kulübün altyapı seviyesi ve itibarı kaliteyi belirler; küçük bir olasılıkla "harika çocuk" */
+  function gencOlustur(c, yas, ak) {
+    const sq = CM.kadro(c.id); const ulkeli = sq.filter(p => p.na[0] === c.cn && p.n);
+    const kaynak = ulkeli.length >= 3 ? ulkeli : sq.filter(p => p.n); const yil = +G.date.slice(0, 4) + (G.date.slice(5) >= '07-01' ? 0 : 0);
+    const parca = () => CM.pick(kaynak).n.split(' ');
+    const ad = kaynak.length ? parca()[0] : 'Genç', sp = kaynak.length ? parca() : ['Oyuncu']; const soyad = sp.length > 1 ? sp.slice(1).join(' ') : sp[0];
+    const pos = CM.pick(['GK', 'DC', 'DC', 'DR', 'DL', 'DM', 'MC', 'MC', 'AMC', 'AMR', 'AML', 'ST', 'ST', 'MR', 'ML']);
+    const sev = CM.akSeviye(c); const ort = sq.length ? sq.reduce((t, p) => t + p.ca, 0) / sq.length : 80;
+    const ca = CM.clamp(Math.round(ort * (.32 + (yas - 15) * .07 + Math.random() * .14) + sev * 2), 15, 130);
+    let pa = ca + 25 + Math.random() * 55 * (.45 + sev * .14) + c.rep / 10000 * 25;
+    const harika = Math.random() < .001 + sev * .0015 + c.rep / 10000 * .008;
+    if (harika) pa += 35 + Math.random() * 30;
+    pa = CM.clamp(Math.round(pa), ca + 5, 200);
+    const ay = String(CM.ri(1, 12)).padStart(2, '0'), gun = String(CM.ri(1, 28)).padStart(2, '0');
+    const dogum = CM.gunEkle(G.date, -Math.round((yas + Math.random() * .95) * 365.25));
     const p = CM.yeniOyuncuDurum({
-      id: G.nid++, n: ad + ' ' + soyad, b: `${yil - 17}-${String(CM.ri(1, 12)).padStart(2, '0')}-${String(CM.ri(1, 28)).padStart(2, '0')}`, na: [c.cn], po: [pos],
-      f: Math.random() < .25 ? 'L' : 'R', h: CM.ri(168, 192), c: c.id, v: 0, ce: `${yil + 3}-06-30`, ca, pa, a: '', s: [0, 0, 0], w: 300, gen: 1, genc: 1
+      id: G.nid++, n: ad + ' ' + soyad, b: dogum, na: [c.cn], po: [pos], f: Math.random() < .25 ? 'L' : 'R', h: CM.ri(165, 193), c: c.id, v: 0,
+      ce: ak ? '' : `${G.season + 3}-06-30`, ca, pa, a: '', s: [0, 0, 0], w: ak ? 0 : 300, gen: 1, genc: 1
     });
-    const base = 2 + ca / 200 * 16; let a = '';
-    const k = CM.KEY[pos];
+    if (ak) { p.ak = ak; p.ca0 = ca; p.akT = G.date; }
+    if (harika) p.harika = 1;
+    const base = 2 + ca / 200 * 16; let a = ''; const k = CM.KEY[pos];
     for (const at of CM.ATTR) {
       const gka = ['ref', 'hav', 'bir', 'ell', 'deg'].includes(at);
-      let v = gka ? (pos === 'GK' ? base + (k[at] || 0) : 1 + Math.random() * 3) : base + ((k[at] || 0) - 1.4) + (Math.random() - .5) * 4;
+      const v = gka ? (pos === 'GK' ? base + (k[at] || 0) : 1 + Math.random() * 3) : base + ((k[at] || 0) - 1.4) + (Math.random() - .5) * 4;
       a += String.fromCharCode(64 + CM.clamp(Math.round(v), 1, 20));
     }
     p.a = a; G.players[p.id] = p;
-    if (c.id === G.mgr.club) CM.haber(['Altyapıdan yeni yetenek: {0}', p.n], ['{0} {1} (17) altyapıdan A takıma yükseldi.', { t: CM.POS_TAM[pos] }, p.n], 'gen', { pid: p.id });
+    return p;
   }
+  /* yapay zekâ kulüpleri: doğrudan A takıma 17 yaşında genç */
+  function gencUret(c, yil) { const sq = CM.kadro(c.id); if (!sq.length) return; const p = gencOlustur(c, 17, null); (SQ[c.id] = SQ[c.id] || []).push(p); }
+  /* kullanıcı kulübü: ilk kurulum (eski kayıtlar için de) */
+  CM.akademiKur = function (c) {
+    if (G.akKur) return; G.akKur = 1; CM.akSeviye(c);
+    for (let i = 0; i < 10; i++) gencOlustur(c, CM.ri(17, 18), 'U19');
+    for (let i = 0; i < 9; i++) gencOlustur(c, CM.ri(15, 16), 'U16');
+    CM.indeksle();
+  };
+  /* yıllık genç alımı (15 Mart) */
+  CM.akademiAlim = function (c) {
+    if (!c) return; const sev = CM.akSeviye(c); const n = 4 + sev + CM.ri(0, 2); const yeni = [];
+    for (let i = 0; i < n; i++) yeni.push(gencOlustur(c, CM.ri(15, 16), 'U16'));
+    CM.indeksle();
+    const en = yeni.slice().sort((a, b) => b.pa - a.pa)[0];
+    const yorum = en.harika ? 'Gözlemciler {0} için "yılların yeteneği" diyor. Gelecekte dünya yıldızı olabilir!' : en.pa >= 150 ? 'Gözlemciler en çok {0} adlı gençten umutlu: üst düzey bir oyuncu olabilir.' : 'Gözlemcilere göre en umut vadeden isim {0}.';
+    CM.haber(['Altyapıya {0} yeni genç katıldı', n], ['Bu yılki altyapı seçmelerinde {0} genç oyuncu U16 takımına katıldı.\n\n{1}\n\nAltyapı ekranından gençleri inceleyebilirsiniz (Takımım > Kadro > U16).', n, [yorum, en.n]], 'gen', { pid: en.id });
+    return yeni;
+  };
+  /* aylık gelişim: altyapı seviyesi hızlandırır */
+  function akademiAylik() {
+    const c = G.clubs[G.mgr.club]; if (!c) return; const sev = CM.akSeviye(c);
+    for (const p of CM.akademi(c.id)) {
+      if (p.ca >= p.pa) continue;
+      const d = Math.min(p.pa - p.ca, (Math.random() < .55 ? 1 : 0) + (Math.random() < sev * .1 ? 1 : 0) + (p.harika && Math.random() < .5 ? 1 : 0));
+      if (d > 0) { p.ca += d; oznitelikGuncelle(p, d * 2, 16); }
+    }
+  }
+  /* sezon sonu geçişleri */
+  function akademiSezonSonu(me, now) {
+    const ilk = CM.kadro(me.id).map(p => p.ca).sort((a, b) => b - a); const esik = ilk[Math.min(ilk.length - 1, 21)] || 60;
+    const gecen = [], yuk = [], ayr = [];
+    for (const p of CM.akademi(me.id)) {
+      const age = CM.yas(p.b, now);
+      if (p.ak === 'U16' && age >= 17) { p.ak = 'U19'; gecen.push(p.n); }
+      else if (p.ak === 'U19' && age >= 19) {
+        if (p.ca >= esik * .9 || p.pa >= 140) { delete p.ak; p.w = Math.round((400 + p.ca * 12) / 50) * 50; p.ce = `${G.season + 4}-06-30`; yuk.push(p.n); }
+        else { delete p.ak; p.c = 0; G.free.push(p.id); ayr.push(p.n); }
+      }
+    }
+    CM.indeksle();
+    if (gecen.length || yuk.length || ayr.length) CM.haber('Altyapı: sezon sonu raporu', ['U16\'dan U19\'a geçenler: {0}\n\n19 yaşına girip A takıma yükselenler: {1}\n\nA takım için yeterli görülmeyip ayrılanlar: {2}', gecen.join(', ') || '-', yuk.join(', ') || '-', ayr.join(', ') || '-'], 'gen');
+  }
+  /* oyuncu işlemleri */
+  CM.akYukselt = function (p) { if (!p.ak) return; delete p.ak; p.w = Math.max(p.w, Math.round((400 + p.ca * 12) / 50) * 50); p.ce = `${G.season + 3}-06-30`; CM.indeksle(); };
+  CM.akGonder = function (p) {
+    const c = G.clubs[p.c]; if (c && c.tac) { c.tac.xi = c.tac.xi.map(x => x === p.id ? null : x); c.tac.subs = c.tac.subs.filter(x => x !== p.id); }
+    p.ak = 'U19'; CM.indeksle(); if (c) CM.kadroKontrol(c.id);
+  };
+  CM.akBirak = function (p) { delete p.ak; p.c = 0; G.free.push(p.id); CM.indeksle(); };
+  CM.akGelistir = function (c) {
+    const sev = CM.akSeviye(c); if (sev >= 5) return 'Altyapı zaten en üst seviyede.';
+    const m = CM.AK_MALIYET[sev]; if (c.bal < m) return 'Kasada yeterli para yok.';
+    c.bal -= m; c.gider += m; c.akSev = sev + 1; return null;
+  };
+
 })();

@@ -15,7 +15,7 @@
     return a.length ? r.replace(/\{(\d+)\}/g, (m, i) => a[+i] != null ? a[+i] : '') : r;
   };
   /* kayıtlı şablonları çevir: 'metin' | ['şablon {0}', arg, {t:'çevrilecek'}, {d:'2026-08-08'}, {u:'Germany'}] */
-  const arg = a => a == null ? '' : typeof a === 'object' ? (a.t != null ? CM.t(a.t) : a.d ? CM.tarih(a.d) : a.u ? CM.ulke(a.u) : '') : String(a);
+  const arg = a => a == null ? '' : Array.isArray(a) ? CM.tf(a) : typeof a === 'object' ? (a.t != null ? CM.t(a.t) : a.d ? CM.tarih(a.d) : a.u ? CM.ulke(a.u) : '') : String(a);
   CM.tf = x => x == null ? '' : Array.isArray(x) ? CM.t(x[0]).replace(/\{(\d+)\}/g, (m, i) => arg(x[+i + 1])) : typeof x === 'object' ? arg(x) : CM.t(String(x));
 
   /* ülke adı: İngilizce kaynak veri, Türkçede çevrilir */
